@@ -1,0 +1,79 @@
+defaults:
+  timeout_seconds: 12
+  max_items_per_feed: 4
+  user_agent: "DiarioDigital24Bot/1.0 (+https://www.diariodigital24.online/)"
+
+feeds:
+  politica:
+    - name: "ABC - España"
+      url: "https://www.abc.es/rss/feeds/abc_EspanaEspana.xml"
+      enabled: true
+      priority: 1
+    - name: "El País - España"
+      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada"
+      enabled: true
+      priority: 2
+    - name: "La Vanguardia - Política"
+      url: "https://www.lavanguardia.com/rss/politica.xml"
+      enabled: true
+      priority: 2
+  economia:
+    - name: "El País - Economía"
+      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada"
+      enabled: true
+      priority: 1
+    - name: "El Mundo - Economía"
+      url: "https://www.elmundo.es/rss/economia.xml"
+      enabled: true
+      priority: 2
+    - name: "ABC - Economía"
+      url: "https://www.abc.es/rss/feeds/abc_Economia.xml"
+      enabled: true
+      priority: 2
+    - name: "La Vanguardia - Economía"
+      url: "https://www.lavanguardia.com/rss/economia.xml"
+      enabled: true
+      priority: 2
+  sociedad:
+    - name: "El País - Sociedad"
+      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/sociedad/portada"
+      enabled: true
+      priority: 1
+    - name: "ABC - Sociedad"
+      url: "https://www.abc.es/rss/feeds/abc_Sociedad.xml"
+      enabled: true
+      priority: 2
+    - name: "La Vanguardia - Sociedad"
+      url: "https://www.lavanguardia.com/rss/sociedad.xml"
+      enabled: true
+      priority: 2
+  tecnologia:
+    - name: "El País - Tecnología"
+      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada"
+      enabled: true
+      priority: 1
+    - name: "ABC - Tecnología"
+      url: "https://www.abc.es/rss/feeds/abc_Tecnologia.xml"
+      enabled: true
+      priority: 2
+    - name: "La Vanguardia - Tecnología"
+      url: "https://www.lavanguardia.com/rss/tecnologia.xml"
+      enabled: true
+      priority: 2
+  cultura:
+    - name: "El País - Cultura"
+      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada"
+      enabled: true
+      priority: 1
+    - name: "ABC - Cultura"
+      url: "https://www.abc.es/rss/feeds/abc_Cultura.xml"
+      enabled: true
+      priority: 2
+    - name: "El Mundo - Cultura"
+      url: "https://www.elmundo.es/rss/cultura.xml"
+      enabled: true
+      priority: 2
+    - name: "La Vanguardia - Cultura"
+      url: "https://www.lavanguardia.com/rss/cultura.xml"
+      enabled: true
+      priority: 2

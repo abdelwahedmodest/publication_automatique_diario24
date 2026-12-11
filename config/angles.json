@@ -1,0 +1,44 @@
+{
+  "monday": {
+    "rubrique": "Política e instituciones",
+    "angle": "Debriefing político e institucional",
+    "format": "Síntesis estructurada y claves de lectura",
+    "keywords": ["Gobierno", "Congreso", "instituciones", "política"]
+  },
+  "tuesday": {
+    "rubrique": "Economía",
+    "angle": "Economía, poder adquisitivo y empresas",
+    "format": "Artículo explicativo con cifras clave verificadas",
+    "keywords": ["economía", "empleo", "precios", "empresas", "hogares"]
+  },
+  "wednesday": {
+    "rubrique": "Sociedad",
+    "angle": "Sociedad, territorios y vida cotidiana",
+    "format": "Impacto concreto o perspectiva regional",
+    "keywords": ["sociedad", "territorios", "servicios", "vida cotidiana"]
+  },
+  "thursday": {
+    "rubrique": "Tecnología",
+    "angle": "Tecnología, inteligencia artificial y transformación digital",
+    "format": "Análisis práctico de tendencias",
+    "keywords": ["tecnología", "inteligencia artificial", "digitalización"]
+  },
+  "friday": {
+    "rubrique": "Cultura",
+    "angle": "Cultura, medios y debate de ideas",
+    "format": "Contextualización cultural o social",
+    "keywords": ["cultura", "medios", "ideas", "creación"]
+  },
+  "saturday": {
+    "rubrique": "Análisis semanal",
+    "angle": "Lo esencial de la semana",
+    "format": "Balance analítico semanal",
+    "keywords": ["semana", "balance", "claves", "actualidad"]
+  },
+  "sunday": {
+    "rubrique": "Contexto y prospectiva",
+    "angle": "Contexto, historia o prospectiva",
+    "format": "Artículo de fondo sobre contexto y retos futuros",
+    "keywords": ["contexto", "historia", "perspectiva", "futuro"]
+  }
+}
