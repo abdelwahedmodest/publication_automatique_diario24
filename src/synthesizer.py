@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic import ValidationError
@@ -63,6 +63,23 @@ y sources_used con URLs copiadas literalmente de las fuentes proporcionadas. No 
 datos editoriales como si fueran hechos noticiosos."""
 
 
+def article_response_json_schema() -> dict[str, Any]:
+    """Return a Google-compatible JSON schema without unsupported map constraints."""
+    schema = Article.model_json_schema()
+
+    def remove_additional_properties(value: Any) -> None:
+        if isinstance(value, dict):
+            value.pop("additionalProperties", None)
+            for child in value.values():
+                remove_additional_properties(child)
+        elif isinstance(value, list):
+            for child in value:
+                remove_additional_properties(child)
+
+    remove_additional_properties(schema)
+    return schema
+
+
 class Synthesizer:
     def __init__(self, rotator: ModelRotator, storage: Storage, target_words: int) -> None:
         self.rotator = rotator
@@ -103,7 +120,7 @@ FUENTES:
 """
         result = self.rotator.generate(
             prompt,
-            response_schema=Article,
+            response_json_schema=article_response_json_schema(),
             system_instruction=SYSTEM_INSTRUCTION,
         )
         try:

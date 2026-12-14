@@ -3,6 +3,7 @@
 !.env.example
 data/
 data/*.sqlite
+data/*.sqlite3
 data/*.db
 outputs/
 logs/*.log
@@ -13,3 +14,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+config/service_account.json
+**/*service_account*.json
+**/credentials*.json
+**/*Publisher_keys*.json

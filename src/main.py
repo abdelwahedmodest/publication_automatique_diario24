@@ -8,12 +8,16 @@ import sys
 from pathlib import Path
 
 from .angle_router import WEEKDAYS, resolve_angle
-from .config import load_settings
+from .config import PROJECT_ROOT, load_settings
 from .fetcher import NewsFetcher, NewsSource
 from .model_rotator import ModelRotator
 from .publisher import export_draft
+from .blog_publisher import BlogPublisher
+from .sheets_tracker import SheetsTracker
 from .storage import Storage
 from .synthesizer import Synthesizer, demo_article
+from .unsplash_client import UnsplashClient
+from .url_fetcher import URLFetcher
 from .validator import validate_article
 
 
@@ -111,7 +115,6 @@ def run(*, dry_run: bool, day: str | None, topic: str | None) -> int:
         demo_mode=dry_run,
     )
     if not dry_run:
-        storage.record_article(article.slug, article.title, "draft", model)
         storage.record_sources([(source.url, source.title) for source in sources])
     logger.info(
         "Brouillon enregistré: modèle=%s, mots=%d, markdown=%s, json=%s",
@@ -119,6 +122,37 @@ def run(*, dry_run: bool, day: str | None, topic: str | None) -> int:
         word_count,
         markdown_path,
         json_path,
+    )
+    query = " ".join([article.rubrique, *article.tags[:3]])
+    image = UnsplashClient(
+        settings.unsplash_access_key, PROJECT_ROOT / "outputs" / "images"
+    ).search_and_download(query, dry_run=dry_run)
+    if dry_run:
+        logger.info("Illustration simulée (--dry-run, aucun appel Unsplash)")
+    else:
+        logger.info("Illustration: %s", image.image_url if image else "non disponible")
+
+    publish_result = BlogPublisher(settings).publish(article, image, dry_run=dry_run)
+    url_result = URLFetcher().resolve(publish_result)
+    if not dry_run:
+        storage.record_article(article.slug, article.title, publish_result.status, model)
+    tracker = SheetsTracker(settings)
+    tracker.record(
+        article,
+        day=angle.day,
+        published_url=url_result.published_url,
+        image_url=image.image_url if image else "",
+        model=model,
+        status=url_result.status,
+        dry_run=dry_run,
+    )
+    if dry_run:
+        logger.info("Suivi Google Sheets simulé (aucune écriture distante)")
+    logger.info(
+        "Publication: statut=%s, post_id=%s, URL=%s",
+        url_result.status,
+        publish_result.post_id,
+        url_result.published_url or "en attente / indisponible",
     )
     return 0
 

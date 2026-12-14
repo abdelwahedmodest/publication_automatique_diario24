@@ -62,6 +62,20 @@ class Settings:
     article_min_words: int
     article_target_words: int
     user_agent: str
+    unsplash_access_key: str
+    blog_platform: str
+    blog_post_status: str
+    blogger_blog_id: str
+    blogger_access_token: str
+    blogger_client_id: str
+    blogger_client_secret: str
+    blogger_refresh_token: str
+    wordpress_url: str
+    wordpress_user: str
+    wordpress_app_password: str
+    google_service_account_file: Path
+    google_sheet_id: str
+    google_sheet_worksheet: str
 
     def validate(self, *, require_api_key: bool) -> None:
         if require_api_key and not self.gemini_api_key:
@@ -74,6 +88,10 @@ class Settings:
             raise ValueError("GEMINI_FREE_MODELS doit contenir au moins un modèle.")
         if self.article_target_words < self.article_min_words:
             raise ValueError("ARTICLE_TARGET_WORDS doit être >= ARTICLE_MIN_WORDS.")
+        if self.blog_platform not in {"blogger", "wordpress", "local_stub"}:
+            raise ValueError("BLOG_PLATFORM doit être blogger, wordpress ou local_stub.")
+        if self.blog_post_status not in {"draft", "publish"}:
+            raise ValueError("BLOG_POST_STATUS doit être draft ou publish.")
         for path in (self.angles_path, self.feeds_path):
             if not path.is_file():
                 raise FileNotFoundError(f"Fichier de configuration absent : {path}")
@@ -86,7 +104,7 @@ def load_settings(*, require_api_key: bool = True) -> Settings:
         model.strip()
         for model in os.getenv(
             "GEMINI_FREE_MODELS",
-            "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash",
+            "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite",
         ).split(",")
         if model.strip()
     )
@@ -116,6 +134,24 @@ def load_settings(*, require_api_key: bool = True) -> Settings:
         user_agent=os.getenv(
             "USER_AGENT",
             "DiarioDigital24Bot/1.0 (+https://www.diariodigital24.online/)",
+        ).strip(),
+        unsplash_access_key=os.getenv("UNSPLASH_ACCESS_KEY", "").strip(),
+        blog_platform=os.getenv("BLOG_PLATFORM", "blogger").strip().lower(),
+        blog_post_status=os.getenv("BLOG_POST_STATUS", "draft").strip().lower(),
+        blogger_blog_id=os.getenv("BLOGGER_BLOG_ID", "").strip(),
+        blogger_access_token=os.getenv("BLOGGER_ACCESS_TOKEN", "").strip(),
+        blogger_client_id=os.getenv("BLOGGER_CLIENT_ID", "").strip(),
+        blogger_client_secret=os.getenv("BLOGGER_CLIENT_SECRET", "").strip(),
+        blogger_refresh_token=os.getenv("BLOGGER_REFRESH_TOKEN", "").strip(),
+        wordpress_url=os.getenv("WORDPRESS_URL", "").strip().rstrip("/"),
+        wordpress_user=os.getenv("WORDPRESS_USER", "").strip(),
+        wordpress_app_password=os.getenv("WORDPRESS_APP_PASSWORD", "").strip(),
+        google_service_account_file=_path_from_env(
+            "GOOGLE_SERVICE_ACCOUNT_FILE", "config/service_account.json"
+        ),
+        google_sheet_id=os.getenv("GOOGLE_SHEET_ID", "").strip(),
+        google_sheet_worksheet=os.getenv(
+            "GOOGLE_SHEET_WORKSHEET", "Publicaciones"
         ).strip(),
     )
     settings.validate(require_api_key=require_api_key)

@@ -13,7 +13,7 @@ from src.config import load_settings
 from src.fetcher import NewsSource
 from src.model_rotator import ModelRotator
 from src.storage import Storage
-from src.synthesizer import Article, demo_article
+from src.synthesizer import Article, article_response_json_schema, demo_article
 from src.validator import validate_article
 
 
@@ -73,7 +73,7 @@ class PipelineTests(unittest.TestCase):
         with patch("src.model_rotator.time.sleep"):
             result = rotator.generate(
                 "prompt",
-                response_schema=Article,
+                response_json_schema=article_response_json_schema(),
                 system_instruction="instructions",
             )
 
@@ -102,6 +102,19 @@ class PipelineTests(unittest.TestCase):
                 min_words=350,
                 demo_mode=True,
             )
+
+    def test_google_output_schema_has_no_additional_properties(self) -> None:
+        def find_additional_properties(value: object) -> bool:
+            if isinstance(value, dict):
+                return "additionalProperties" in value or any(
+                    find_additional_properties(child) for child in value.values()
+                )
+            if isinstance(value, list):
+                return any(find_additional_properties(child) for child in value)
+            return False
+
+        schema = article_response_json_schema()
+        self.assertFalse(find_additional_properties(schema))
 
 
 if __name__ == "__main__":

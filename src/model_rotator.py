@@ -76,7 +76,7 @@ class ModelRotator:
         self,
         prompt: str,
         *,
-        response_schema: type[Any],
+        response_json_schema: dict[str, Any],
         system_instruction: str,
         assigned_model: str | None = None,
     ) -> ModelResult:
@@ -91,7 +91,7 @@ class ModelRotator:
                     config=types.GenerateContentConfig(
                         system_instruction=system_instruction,
                         response_mime_type="application/json",
-                        response_schema=response_schema,
+                        response_json_schema=response_json_schema,
                     ),
                 )
                 text = response.text
