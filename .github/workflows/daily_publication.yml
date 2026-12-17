@@ -105,7 +105,23 @@ jobs:
           if [ -n "${GOOGLE_SERVICE_ACCOUNT_JSON:-}" ]; then
             umask 077
             printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > config/service_account.json
-            python -c "import json; json.load(open('config/service_account.json', encoding='utf-8'))"
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("config/service_account.json").read_text(encoding="utf-8"))
+          missing = sorted({"type", "client_email", "private_key", "token_uri"} - set(data))
+          if missing:
+              raise SystemExit(
+                  "GOOGLE_SERVICE_ACCOUNT_JSON invalide: champs manquants "
+                  + ", ".join(missing)
+              )
+          if data.get("type") != "service_account":
+              raise SystemExit(
+                  "GOOGLE_SERVICE_ACCOUNT_JSON invalide: type 'service_account' attendu."
+              )
+          print("Compte de service Google valide (champs requis présents).")
+          PY
           fi
 
       - name: Run editorial pipeline
