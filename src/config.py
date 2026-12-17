@@ -34,6 +34,17 @@ def _positive_float(name: str, default: float) -> float:
     return value
 
 
+def _non_negative_int(name: str, default: int) -> int:
+    raw = os.getenv(name, str(default))
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} debe ser un entero.") from exc
+    if value < 0:
+        raise ValueError(f"{name} debe ser mayor o igual que cero.")
+    return value
+
+
 def _path_from_env(name: str, default: str) -> Path:
     path = Path(os.getenv(name, default))
     return path if path.is_absolute() else PROJECT_ROOT / path
@@ -45,6 +56,9 @@ class Settings:
     gemini_free_models: tuple[str, ...]
     gemini_rotation_strategy: str
     gemini_max_attempts: int
+    gemini_schema_retries: int
+    gemini_total_timeout_seconds: float
+    gemini_request_timeout_seconds: float
     gemini_backoff_seconds: float
     gemini_backoff_max_seconds: float
     database_path: Path
@@ -115,6 +129,13 @@ def load_settings(*, require_api_key: bool = True) -> Settings:
             "GEMINI_ROTATION_STRATEGY", "fallback_chain"
         ).strip().lower(),
         gemini_max_attempts=_positive_int("GEMINI_MAX_ATTEMPTS", 5),
+        gemini_schema_retries=_non_negative_int("GEMINI_SCHEMA_RETRIES", 1),
+        gemini_total_timeout_seconds=_positive_float(
+            "GEMINI_TOTAL_TIMEOUT_SECONDS", 600.0
+        ),
+        gemini_request_timeout_seconds=_positive_float(
+            "GEMINI_REQUEST_TIMEOUT_SECONDS", 240.0
+        ),
         gemini_backoff_seconds=_positive_float("GEMINI_BACKOFF_SECONDS", 1.0),
         gemini_backoff_max_seconds=_positive_float("GEMINI_BACKOFF_MAX_SECONDS", 8.0),
         database_path=_path_from_env("DATABASE_PATH", "data/diario24.sqlite3"),

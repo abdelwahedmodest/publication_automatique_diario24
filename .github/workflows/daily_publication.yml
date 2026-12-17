@@ -31,12 +31,19 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       DAY: ${{ github.event.inputs.day || 'auto' }}
       DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
       DATABASE_PATH: data/diario24.sqlite
+      # Ordre de repli: le premier modèle est tenté d'abord; en cas de quota
+      # journalier épuisé, le suivant est essayé immédiatement.
       GEMINI_FREE_MODELS: ${{ vars.GEMINI_FREE_MODELS || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
       GEMINI_ROTATION_STRATEGY: ${{ vars.GEMINI_ROTATION_STRATEGY || 'fallback_chain' }}
+      GEMINI_MAX_ATTEMPTS: ${{ vars.GEMINI_MAX_ATTEMPTS || '5' }}
+      GEMINI_SCHEMA_RETRIES: ${{ vars.GEMINI_SCHEMA_RETRIES || '1' }}
+      GEMINI_TOTAL_TIMEOUT_SECONDS: ${{ vars.GEMINI_TOTAL_TIMEOUT_SECONDS || '600' }}
+      GEMINI_REQUEST_TIMEOUT_SECONDS: ${{ vars.GEMINI_REQUEST_TIMEOUT_SECONDS || '240' }}
       BLOG_PLATFORM: ${{ vars.BLOG_PLATFORM || 'blogger' }}
       # Public URL requested by default; set the repository variable to "draft" to reverse.
       BLOG_POST_STATUS: ${{ vars.BLOG_POST_STATUS || 'publish' }}

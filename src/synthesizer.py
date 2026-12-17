@@ -122,6 +122,7 @@ FUENTES:
             prompt,
             response_json_schema=article_response_json_schema(),
             system_instruction=SYSTEM_INSTRUCTION,
+            validator=Article.model_validate_json,
         )
         try:
             article = Article.model_validate_json(result.text)

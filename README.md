@@ -12,9 +12,15 @@ l'illustrer, le publier via Blogger/WordPress et consigner son URL dans Google S
   via Trafilatura, filtre les contenus anciens et dédoublonne URL et titre avec SQLite.
 - `src/model_rotator.py` utilise exclusivement le SDK officiel `google-genai`.
   Le mode `fallback_chain` part du premier modèle; `round_robin` persiste dans SQLite
-  l'index de départ entre exécutions. Les erreurs 429 et 500/502/503/504 déclenchent
-  un repli avec courte attente exponentielle. Le modèle utilisé est consigné au log
-  et dans le JSON du brouillon.
+  l'index de départ entre exécutions. Un quota journalier `429 RESOURCE_EXHAUSTED`
+  (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, `PerDay` ou long `retryDelay`)
+  fait basculer immédiatement vers le modèle suivant sans nouvelle tentative ni attente;
+  les rate-limits courts et erreurs 500/502/503/504 utilisent une courte attente
+  exponentielle. Une réponse qui ne respecte pas le schéma JSON est retentée
+  `GEMINI_SCHEMA_RETRIES` fois sur le même modèle avec rappel strict du schéma, puis
+  le repli continue sur le modèle suivant. `GEMINI_TOTAL_TIMEOUT_SECONDS`,
+  `GEMINI_REQUEST_TIMEOUT_SECONDS` et `GEMINI_MAX_ATTEMPTS` plafonnent chaque
+  exécution. Le modèle utilisé est consigné au log et dans le JSON du brouillon.
 - `src/synthesizer.py` impose un modèle Pydantic strict et des consignes anti-hallucination.
   La validation vérifie notamment que chaque URL citée appartient aux sources collectées.
 - `src/validator.py` contrôle les champs SEO, les doublons, le nombre de mots et la structure.
@@ -55,7 +61,11 @@ Les identifiants de modèles
 dépendent de ceux activés pour votre compte/projet Google; adaptez
 `GEMINI_FREE_MODELS` aux noms effectivement disponibles. Les valeurs d'exemple
 ne sont pas des clés API. `GEMINI_ROTATION_STRATEGY` accepte `fallback_chain`
-ou `round_robin`.
+ou `round_robin`. `GEMINI_MAX_ATTEMPTS` borne le nombre de modèles essayés,
+`GEMINI_SCHEMA_RETRIES` (défaut 1) le nombre de réessais ciblés par modèle sur
+erreur de schéma, et `GEMINI_TOTAL_TIMEOUT_SECONDS` (défaut 600) /
+`GEMINI_REQUEST_TIMEOUT_SECONDS` (défaut 240) les budgets de temps globaux et
+par requête.
 
 ## Lancement
 
@@ -120,11 +130,14 @@ absente produit une chaîne vide dans le runner (d'où l'erreur
 maintenant immédiatement si un secret requis manque.
 
 Créer ces GitHub **Variables** pour les réglages non sensibles:
-`GEMINI_FREE_MODELS`, `GEMINI_ROTATION_STRATEGY`, `BLOG_PLATFORM`,
-`BLOG_POST_STATUS` et `GOOGLE_SHEET_WORKSHEET`. `BLOG_POST_STATUS` vaut
-`publish` par défaut (URL publique); le définir sur `draft` uniquement pour
-tester. Le compte de service temporaire est supprimé même si le job échoue;
-les brouillons et journaux sont conservés comme artefact Actions.
+`GEMINI_FREE_MODELS`, `GEMINI_ROTATION_STRATEGY`, `GEMINI_MAX_ATTEMPTS`,
+`GEMINI_SCHEMA_RETRIES`, `GEMINI_TOTAL_TIMEOUT_SECONDS`,
+`GEMINI_REQUEST_TIMEOUT_SECONDS`, `BLOG_PLATFORM`, `BLOG_POST_STATUS` et
+`GOOGLE_SHEET_WORKSHEET`. `BLOG_POST_STATUS` vaut `publish` par défaut (URL
+publique); le définir sur `draft` uniquement pour tester. Le job est aussi
+plafonné par `timeout-minutes: 15` dans GitHub Actions. Le compte de service
+temporaire est supprimé même si le job échoue; les brouillons et journaux sont
+conservés comme artefact Actions.
 
 ## Limites éditoriales et intégration CMS
 
