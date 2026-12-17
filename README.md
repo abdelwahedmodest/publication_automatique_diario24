@@ -100,9 +100,11 @@ manuel accepte `day` (`auto` ou un jour de la semaine) et `dry_run`. L'historiqu
 anti-doublon et la rotation des modèles sont conservés dans le cache
 `data/diario24.sqlite`.
 
-Dans **Settings → Secrets and variables → Actions**, créer les Secrets suivants:
+Dans **Settings → Secrets and variables → Actions**, créer les **Secrets** suivants:
 
 - `GEMINI_API_KEY` — requis pour la génération.
+- `BLOGGER_BLOG_ID` — identifiant numérique du blog Blogger cible.
+- `GOOGLE_SHEET_ID` — identifiant de la Google Sheet de suivi.
 - `BLOGGER_CLIENT_ID`, `BLOGGER_CLIENT_SECRET`, `BLOGGER_REFRESH_TOKEN` — requis
   si `BLOG_PLATFORM=blogger`.
 - `GOOGLE_SERVICE_ACCOUNT_JSON` — contenu JSON du compte de service, requis si
@@ -111,12 +113,18 @@ Dans **Settings → Secrets and variables → Actions**, créer les Secrets suiv
 - `BLOGGER_ACCESS_TOKEN` — facultatif, jeton d'accès de repli quand aucun
   `BLOGGER_REFRESH_TOKEN` n'est configuré.
 
+`BLOGGER_BLOG_ID` et `GOOGLE_SHEET_ID` doivent être créés dans **Secrets**, pas
+seulement dans **Variables** : le workflow les lit via `secrets.*` et une valeur
+absente produit une chaîne vide dans le runner (d'où l'erreur
+`BLOGGER_BLOG_ID est requis pour Blogger`). Une étape de validation échoue
+maintenant immédiatement si un secret requis manque.
+
 Créer ces GitHub **Variables** pour les réglages non sensibles:
 `GEMINI_FREE_MODELS`, `GEMINI_ROTATION_STRATEGY`, `BLOG_PLATFORM`,
-`BLOG_POST_STATUS`, `BLOGGER_BLOG_ID`, `GOOGLE_SHEET_ID` et
-`GOOGLE_SHEET_WORKSHEET`. Utiliser `draft` pour `BLOG_POST_STATUS` lors de la
-mise en service. Le compte de service temporaire est supprimé même si le job
-échoue; les brouillons et journaux sont conservés comme artefact Actions.
+`BLOG_POST_STATUS` et `GOOGLE_SHEET_WORKSHEET`. `BLOG_POST_STATUS` vaut
+`publish` par défaut (URL publique); le définir sur `draft` uniquement pour
+tester. Le compte de service temporaire est supprimé même si le job échoue;
+les brouillons et journaux sont conservés comme artefact Actions.
 
 ## Limites éditoriales et intégration CMS
 
