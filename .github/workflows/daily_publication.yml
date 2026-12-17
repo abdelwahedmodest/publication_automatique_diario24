@@ -39,7 +39,8 @@ jobs:
       GEMINI_ROTATION_STRATEGY: ${{ vars.GEMINI_ROTATION_STRATEGY || 'fallback_chain' }}
       BLOG_PLATFORM: ${{ vars.BLOG_PLATFORM || 'blogger' }}
       BLOG_POST_STATUS: ${{ vars.BLOG_POST_STATUS || 'draft' }}
-      BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
+      #BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
+      BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
       GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
       GOOGLE_SHEET_WORKSHEET: ${{ vars.GOOGLE_SHEET_WORKSHEET || 'Publicaciones' }}
       GOOGLE_SERVICE_ACCOUNT_FILE: config/service_account.json
