@@ -44,6 +44,14 @@ class Article(BaseModel):
             raise ValueError("El slug debe contener solo minúsculas, números y guiones.")
         return value
 
+    @field_validator("tags")
+    @classmethod
+    def valid_tags(cls, value: list[str]) -> list[str]:
+        tags = [tag.strip() for tag in value]
+        if any(not tag for tag in tags) or len({tag.casefold() for tag in tags}) != len(tags):
+            raise ValueError("Las etiquetas deben ser distintas y no vacías.")
+        return tags
+
     @field_validator("meta_description")
     @classmethod
     def valid_meta_description(cls, value: str) -> str:
@@ -60,7 +68,9 @@ externo. Parafrasea, no presentes como cita literal texto que no esté citado en
 El resultado debe ceñirse al esquema JSON: título factual sin clickbait, metadescripción
 SEO concisa, exactamente tres secciones, 3-4 puntos «En bref» traducidos como «En breve»,
 y sources_used con URLs copiadas literalmente de las fuentes proporcionadas. No añadas
-datos editoriales como si fueran hechos noticiosos."""
+datos editoriales como si fueran hechos noticiosos. Rellena siempre meta_description
+con un resumen SEO factual de 40 a 160 caracteres y tags con 3 a 10 etiquetas
+específicas, distintas y en español. No omitas estos campos."""
 
 
 def article_response_json_schema() -> dict[str, Any]:
@@ -112,6 +122,8 @@ Tema solicitado (si se indica, úsalo solo si está respaldado por las fuentes):
 {topic or "Selecciona el tema mejor respaldado por las fuentes."}
 Extensión orientativa: alrededor de {self.target_words} palabras.
 Incluye un chapo, tres secciones sustantivas y un bloque «En breve» de 3-4 puntos.
+Incluye meta_description (resumen SEO de 40 a 160 caracteres) y tags
+(3 a 10 etiquetas distintas en español) en el JSON. Basa ambos en las fuentes.
 El campo sources_used debe contener URLs exactas de los documentos siguientes.
 No añadas una sección de fuentes a los hechos ni uses hechos externos.
 

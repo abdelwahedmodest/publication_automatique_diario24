@@ -84,10 +84,12 @@ class CMSPublisher:
         raise NotImplementedError("L'intégration CMS n'est pas configurée; export local utilisé.")
 
 
-def article_metadata(article: Article, angle: EditorialAngle) -> dict[str, str]:
+def article_metadata(article: Article, angle: EditorialAngle) -> dict[str, object]:
     """Construit les champs de métadonnées réutilisables par une future API CMS."""
     return {
         "title": article.title,
+        "meta_description": article.meta_description,
+        "tags": article.tags,
         "slug": article.slug,
         "rubrique": angle.rubrique,
         "angle_du_jour": angle.angle,

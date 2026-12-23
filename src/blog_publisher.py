@@ -30,7 +30,10 @@ class PublishResult:
 
 
 def article_html(article: Article, image: ImageAsset | None) -> str:
-    parts = [f"<h1>{html.escape(article.title)}</h1>"]
+    parts = [
+        f"<h1>{html.escape(article.title)}</h1>",
+        f'<p class="article-summary">{html.escape(article.meta_description)}</p>',
+    ]
     if image:
         parts.extend(
             [
@@ -108,7 +111,6 @@ class BlogPublisher:
                 "title": article.title,
                 "content": article_html(article, image),
                 "labels": article.tags,
-                "customMetaData": article.meta_description,
             },
             timeout=30,
         )
